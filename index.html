@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频剪辑 Agent 产品能力与技术架构图谱</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #151923;
+      --muted: #647084;
+      --line: #e6e9f0;
+      --primary: #355cff;
+      --primary-soft: #eef2ff;
+      --green: #0f9f6e;
+      --orange: #c76a00;
+      --purple: #7551d9;
+      --red: #c93a3a;
+      --radius: 18px;
+      --shadow: 0 14px 40px rgba(18, 32, 68, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .hero { padding: 64px 7vw 44px; background: linear-gradient(135deg, #10172a 0%, #263f91 60%, #6d5dfc 100%); color: #fff; }
+    .hero .eyebrow { display: inline-flex; gap: 8px; align-items: center; padding: 6px 12px; border: 1px solid rgba(255,255,255,0.24); border-radius: 999px; color: rgba(255,255,255,0.82); font-size: 13px; margin-bottom: 20px; }
+    .hero h1 { margin: 0; font-size: clamp(32px, 5vw, 58px); line-height: 1.08; letter-spacing: -1px; max-width: 980px; }
+    .hero p { max-width: 900px; color: rgba(255,255,255,0.82); font-size: 18px; margin: 22px 0 0; }
+    .hero-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 34px; max-width: 1100px; }
+    .hero-stat { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16); padding: 18px; border-radius: var(--radius); backdrop-filter: blur(8px); }
+    .hero-stat b { display: block; font-size: 26px; }
+    .hero-stat span { color: rgba(255,255,255,0.72); font-size: 13px; }
+    main { padding: 38px 7vw 80px; }
+    .section { margin-bottom: 42px; }
+    .section h2 { font-size: 28px; margin: 0 0 14px; letter-spacing: -0.3px; }
+    .section-desc { color: var(--muted); max-width: 980px; margin: 0 0 20px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; position: sticky; top: 0; z-index: 4; padding: 14px 0; background: rgba(246,247,251,0.92); backdrop-filter: blur(10px); }
+    .tab { border: 1px solid var(--line); background: #fff; padding: 9px 14px; border-radius: 999px; color: #25304a; font-size: 14px; cursor: pointer; }
+    .tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+    .card h3 { margin: 0 0 8px; font-size: 20px; }
+    .card p { margin: 0 0 12px; color: var(--muted); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .tag { font-size: 12px; padding: 4px 8px; border-radius: 999px; background: var(--primary-soft); color: #2343c2; white-space: nowrap; }
+    .tag.green { background: #eaf8f2; color: var(--green); }
+    .tag.orange { background: #fff3e3; color: var(--orange); }
+    .tag.purple { background: #f2edff; color: var(--purple); }
+    .tag.red { background: #fff0f0; color: var(--red); }
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+    th, td { padding: 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { background: #fbfcff; color: #33405d; font-size: 13px; white-space: nowrap; }
+    td { font-size: 14px; }
+    tr:last-child td { border-bottom: none; }
+    .product-name { font-weight: 700; font-size: 15px; }
+    .small { font-size: 12px; color: var(--muted); }
+    .source-list { padding-left: 18px; margin: 8px 0 0; }
+    .source-list li { margin-bottom: 5px; }
+    .architecture { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    .layer { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); position: relative; }
+    .layer:after { content: "→"; position: absolute; right: -13px; top: 42%; color: var(--muted); font-size: 20px; }
+    .layer:last-child:after { display: none; }
+    .layer h3 { margin: 0 0 8px; font-size: 16px; }
+    .layer ul { padding-left: 18px; margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+    .insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .quote { border-left: 4px solid var(--primary); padding: 10px 0 10px 16px; color: #33405d; background: #fff; border-radius: 0 var(--radius) var(--radius) 0; }
+    .footer { color: var(--muted); font-size: 13px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+    @media (max-width: 1000px) { .hero-grid, .grid, .architecture, .insight-grid { grid-template-columns: 1fr 1fr; } .layer:after { display: none; } }
+    @media (max-width: 680px) { .hero { padding: 44px 22px 32px; } main { padding: 28px 22px 60px; } .hero-grid, .grid, .architecture, .insight-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="eyebrow">Video Editing Agent Market Map · 2026</div>
+    <h1>市面主要视频剪辑 Agent：产品能力、产品构成与技术架构</h1>
+    <p>本页按产品形态拆解：不是简单罗列“AI视频工具”，而是看它们如何把脚本、素材、剪辑、生成、字幕、数字人、发布这些环节组织成一个可执行的 Agent 工作流。</p>
+    <div class="hero-grid">
+      <div class="hero-stat"><b>10</b><span>代表产品/平台</span></div>
+      <div class="hero-stat"><b>6</b><span>核心产品形态</span></div>
+      <div class="hero-stat"><b>5 层</b><span>通用技术架构</span></div>
+      <div class="hero-stat"><b>30+</b><span>官网/案例信源</span></div>
+    </div>
+  </header>
+  <main>
+    <section class="section">
+      <h2>一、先看结论：视频剪辑 Agent 的 6 种产品形态</h2>
+      <p class="section-desc">当前市场并没有统一叫法。有的叫 AI Video Agent，有的叫 AI Co-editor，有的叫 AI Video Studio。底层趋势一致：从“用户手动剪时间线”，转向“用户给目标，系统规划并执行剪辑任务”。</p>
+      <div class="grid">
+        <div class="card"><h3>1. 对话式剪辑助手</h3><p>用户用自然语言下达剪辑需求，系统完成剪辑、调色、字幕、BGM、导出等任务。</p><div class="tag-row"><span class="tag">CapCut</span><span class="tag">Descript Underlord</span><span class="tag">Adobe Agentic AI</span></div></div>
+        <div class="card"><h3>2. 文本化剪辑</h3><p>把音视频转成文本，像改文档一样删口误、去停顿、重排段落。</p><div class="tag-row"><span class="tag green">Descript</span><span class="tag green">VEED</span></div></div>
+        <div class="card"><h3>3. 长视频转短视频</h3><p>自动找高光片段、重排钩子、生成竖版、加字幕和模板，适合内容分发。</p><div class="tag-row"><span class="tag orange">OpusClip</span><span class="tag orange">CapCut</span></div></div>
+        <div class="card"><h3>4. 生成式视频剪辑</h3><p>基于原视频做风格替换、补帧、扩展镜头、改机位、换场景、元素替换。</p><div class="tag-row"><span class="tag purple">Runway</span><span class="tag purple">Luma</span><span class="tag purple">Kling</span><span class="tag purple">Pika</span></div></div>
+        <div class="card"><h3>5. 数字人/口播 Agent</h3><p>输入主题或脚本，自动生成文案、数字人、配音、字幕、翻译与多语言版本。</p><div class="tag-row"><span class="tag red">HeyGen</span><span class="tag red">Synthesia</span></div></div>
+        <div class="card"><h3>6. 专业软件内 AI 工具链</h3><p>不是替代剪辑师，而是在专业时间线内做智能遮罩、生成延展、调色、降噪等。</p><div class="tag-row"><span class="tag">Adobe Premiere</span><span class="tag">Firefly</span></div></div>
+      </div>
+    </section>
+    <section class="section">
+      <h2>二、主流产品能力拆解</h2>
+      <p class="section-desc">下面按“产品定位—核心能力—产品构成—技术架构推测—适用场景—信源”进行整理。技术架构为基于公开产品能力反推，不等同于官方内部实现。</p>
+      <div class="tabs">
+        <button class="tab active" data-filter="all">全部</button><button class="tab" data-filter="assistant">剪辑助手</button><button class="tab" data-filter="gen">生成式剪辑</button><button class="tab" data-filter="shorts">长转短</button><button class="tab" data-filter="avatar">数字人</button><button class="tab" data-filter="pro">专业软件</button>
+      </div>
+      <div class="table-wrap"><table id="productTable"><thead><tr><th>产品</th><th>Agent 定位</th><th>核心能力</th><th>产品构成</th><th>技术架构推测</th><th>典型场景</th><th>官网/案例信源</th></tr></thead><tbody>
+        <tr data-type="assistant shorts"><td><div class="product-name">CapCut / Video Studio</div><div class="small">剪映国际版，偏大众创作与社媒生产</div></td><td>从“编辑器”升级为“AI 视频创作工作台”：用户给主题，系统生成脚本、分镜、素材、头像、字幕、音乐，并可继续编辑。</td><td>AI 视频生成、脚本生成、AI 模板、自动分镜、AI 配音/字幕、素材组合、社媒导出；官网明确提到 Video Studio 可通过一次对话从零生成视频。</td><td>AI 视频生成器、Video Studio、模板库、素材库、字幕/配音、时间线编辑器、发布导出。</td><td>意图解析 LLM → 脚本/分镜规划 → 素材检索与生成 → 多模态视频生成/编辑模型 → 字幕与音频模型 → 模板化渲染与导出。</td><td>短视频批量生产、营销广告、个人内容、教程类视频、UGC 快速剪辑。</td><td><ul class="source-list"><li><a href="https://www.capcut.com/" target="_blank">CapCut 官网</a></li><li><a href="https://www.capcut.com/tools/ai-video-generator" target="_blank">AI Video Generator</a></li><li><a href="https://www.capcut.com/ai-creator/start?lang=en" target="_blank">Video Studio 页面</a></li></ul></td></tr>
+        <tr data-type="assistant"><td><div class="product-name">Descript Underlord</div><div class="small">文本剪辑 + AI Co-editor</div></td><td>AI co-editor：用户保留创意控制，Underlord 负责执行粗剪、去口误、修音、调眼神、生成剪辑建议。</td><td>转写、像编辑文档一样剪视频、Remove filler words、Remove retakes、Studio Sound、Eye Contact、AI templates、自动化工作流。</td><td>转写层、文档式编辑器、音频增强、AI actions、模板工作流、录制工具、发布导出。</td><td>ASR 转写 → 文本-时间轴对齐 → LLM 任务规划 → 剪辑动作执行器 → 音频增强/视觉校正模型 → 用户审核与导出。</td><td>播客、访谈、课程、解说、口播视频、粗剪提效。</td><td><ul class="source-list"><li><a href="https://www.descript.com/underlord" target="_blank">Underlord 官方页</a></li><li><a href="https://www.descript.com/" target="_blank">Descript 官网</a></li></ul></td></tr>
+        <tr data-type="pro assistant gen"><td><div class="product-name">Adobe Premiere / Firefly</div><div class="small">专业时间线内的 AI 编辑能力</div></td><td>面向专业创作者的“Agentic AI + 专业工具链”：让 AI 在既有时间线、素材库和工作流里执行精细任务。</td><td>Generative Extend、Object Mask、AI Video Editor、文本提示编辑、Firefly 生成新镜头、未来与 Gemini 等助手集成。</td><td>Premiere 时间线、Firefly 视频模型、智能遮罩/跟踪、生成式扩展、Frame.io 协作、调色/音频/素材管理。</td><td>专业编辑器宿主 → 素材/时间线状态读取 → 多模态理解与任务解析 → 局部生成/遮罩/跟踪模型 → 非破坏性编辑写回时间线。</td><td>专业剪辑、广告片、商业视频、影视后期、补镜头、减少返工。</td><td><ul class="source-list"><li><a href="https://www.adobe.com/products/premiere/ai-video-editing.html" target="_blank">Premiere AI Video Editing</a></li><li><a href="https://www.adobe.com/products/firefly/features/ai-video-editor.html" target="_blank">Firefly AI Video Editor</a></li><li><a href="https://news.adobe.com/news/2026/04/adobe-new-creative-agent" target="_blank">Adobe Creative Agent 新闻稿</a></li></ul></td></tr>
+        <tr data-type="gen"><td><div class="product-name">Runway</div><div class="small">生成式视频与影视级创作工具</div></td><td>偏“生成式导演/视觉特效 Agent”：通过参考图、文本和视频，生成一致角色、场景和镜头，并支持高阶 VFX 工作流。</td><td>Gen-4 一致性角色/物体/场景、References、Act-Two 表演迁移、Aleph/视频编辑、生成式视觉特效。</td><td>生成模型、参考素材系统、Prompt/Chat 工作流、VFX 工具、Academy 教程、团队项目管理。</td><td>参考资产编码 → 世界/角色一致性建模 → 文本/视频条件生成 → 运动与镜头控制 → 后处理/VFX 合成。</td><td>广告、短片、概念片、视觉实验、产品视频、AI 影视创作。</td><td><ul class="source-list"><li><a href="https://runwayml.com/research/introducing-runway-gen-4" target="_blank">Runway Gen-4 官方介绍</a></li><li><a href="https://academy.runwayml.com/tutorial/gen-4-references" target="_blank">Gen-4 References 教程</a></li></ul></td></tr>
+        <tr data-type="gen"><td><div class="product-name">Luma Dream Machine</div><div class="small">视频到视频、镜头改造与真实运动保留</div></td><td>偏“基于实拍素材的再创作 Agent”：保留人物动作、表演和相机运动，改变风格、环境、镜头语言。</td><td>Modify Video、Video-to-Video、重构场景、保留运动/表情/相机动态、改变画面风格、机位与构图。</td><td>Dream Machine、Ray 模型、Modify Video、Video-to-Video、参考图/文本提示、短视频生成工作流。</td><td>视频时序理解 → 运动/表演/相机轨迹提取 → 条件生成与风格重绘 → 时序一致性约束 → 视频合成输出。</td><td>实拍素材改造、低成本换景、概念预演、短片风格化、广告创意稿。</td><td><ul class="source-list"><li><a href="https://lumalabs.ai/news/introducing-modify-video" target="_blank">Modify Video 官方介绍</a></li><li><a href="https://lumalabs.ai/video-to-video" target="_blank">Video-to-Video 官方页</a></li></ul></td></tr>
+        <tr data-type="gen"><td><div class="product-name">Kling AI</div><div class="small">全能型 AI Creative Studio</div></td><td>偏“一站式视频生成/可控编辑 Agent”：在图片到视频基础上，引入多元素、视频参考、声音、数字人等能力。</td><td>Text/Image-to-Video、Multi-elements to video、Extend Video、Lip Sync、Avatar、Sound Generation、Modify/Restyle/Next Shot。</td><td>Creative Studio、Omni、视频生成、图像生成、声音生成、特效、API 平台、模型版本管理。</td><td>多模态输入解析 → 元素级主体绑定 → 视频生成/延展模型 → 口型/声音生成 → 模板化特效与 API 输出。</td><td>短视频创作、AI 特效、产品展示、角色视频、平台化 API 接入。</td><td><ul class="source-list"><li><a href="https://kling.ai/" target="_blank">Kling AI 官网</a></li><li><a href="https://kling.ai/app/omni/new" target="_blank">Kling Omni 产品页</a></li><li><a href="https://app.klingai.com/global/dev/document-api/quickStart/productIntroduction/overview" target="_blank">Kling API 产品介绍</a></li></ul></td></tr>
+        <tr data-type="gen"><td><div class="product-name">Pika</div><div class="small">轻量娱乐化 AI 视频生成与元素替换</div></td><td>偏“创意玩法 Agent”：让用户用文本/图片快速生成、替换、风格化视频内容，更适合社媒传播。</td><td>Pikaformance、声音同步表情、图像说话/唱歌、Pikaswaps 元素替换、Pikaffects 特效玩法。</td><td>Web/App 创作入口、模型玩法库、音频驱动表情、元素替换、模板化特效、社区传播。</td><td>图片/视频主体识别 → 音频驱动表情与口型 → 局部元素分割/替换 → 短视频生成与特效渲染。</td><td>娱乐短视频、表情玩法、社媒挑战、轻量视频生成。</td><td><ul class="source-list"><li><a href="https://pika.art/" target="_blank">Pika 官网</a></li><li><a href="https://apps.apple.com/us/app/pikaffects-by-pika/id6680155400" target="_blank">Pikaffects App Store 产品说明</a></li></ul></td></tr>
+        <tr data-type="avatar"><td><div class="product-name">HeyGen Video Agent</div><div class="small">数字人口播与企业视频生产</div></td><td>明确定位为 Video Agent：把 idea 自动变成脚本、视觉、配音、数字人和翻译视频。</td><td>脚本生成、画面选择、自然配音、AI Avatar、Voice Clone、多语言翻译、模板、企业 API/SSO/品牌控制。</td><td>Video Agent、Avatar、脚本/模板、语音与翻译、字幕、品牌套件、企业管理后台。</td><td>主题理解 → 脚本结构化 → 视觉/模板规划 → Avatar 驱动与语音合成 → 字幕/翻译 → 品牌化渲染。</td><td>营销视频、销售跟进、课程培训、产品介绍、跨语言视频。</td><td><ul class="source-list"><li><a href="https://www.heygen.com/agent" target="_blank">HeyGen Video Agent 官方页</a></li><li><a href="https://www.heygen.com/" target="_blank">HeyGen 官网</a></li><li><a href="https://www.heygen.com/tool/ai-video-generator" target="_blank">AI Video Generator</a></li></ul></td></tr>
+        <tr data-type="avatar"><td><div class="product-name">Synthesia</div><div class="small">企业级 AI 视频平台</div></td><td>偏“企业视频生产 Agent”：把文本、文档、网页等内容快速转换成带数字人与多语言配音的视频。</td><td>240+ Avatars、160+ Languages、AI Voices、文本转视频、个人 Avatar、企业安全与协作、可更新/翻译/个性化视频。</td><td>Avatar 库、脚本编辑器、多语言语音、模板、品牌资产、企业权限、合规与内容审核。</td><td>文档/脚本解析 → 场景模板匹配 → Avatar 表情/口型驱动 → TTS/翻译 → 企业级渲染与审核流程。</td><td>L&D 培训、内宣、客服教程、企业知识视频、多语言本地化。</td><td><ul class="source-list"><li><a href="https://www.synthesia.io/" target="_blank">Synthesia 官网</a></li><li><a href="https://www.synthesia.io/features" target="_blank">功能页</a></li><li><a href="https://www.synthesia.io/features/avatars" target="_blank">Avatars 功能页</a></li></ul></td></tr>
+        <tr data-type="assistant"><td><div class="product-name">VEED</div><div class="small">在线 AI 视频编辑与创作平台</div></td><td>偏“轻量一体化编辑 Agent”：将生成、字幕、翻译、去噪、眼神校正、剪辑放在 Web 工作流里。</td><td>AI Video Generator、Text/Image-to-Video、AI Avatar、Dubbing、Auto Subtitle、Eye Contact AI、Background Remover、Clean Audio。</td><td>Web 编辑器、AI 工具集合、字幕/翻译、录屏、数字人、生成模型入口、导出与团队协作。</td><td>素材上传/录制 → ASR/字幕 → AI 修复与增强 → 生成模型补充素材 → Web 时间线编辑 → 多格式导出。</td><td>营销视频、教程、字幕视频、社媒内容、远程录制后期。</td><td><ul class="source-list"><li><a href="https://www.veed.io/" target="_blank">VEED 官网</a></li><li><a href="https://www.veed.io/tools/video-editor" target="_blank">Video Editor 功能页</a></li><li><a href="https://www.veed.io/tools/eye-tracking-software/eye-contact-ai" target="_blank">Eye Contact AI</a></li></ul></td></tr>
+        <tr data-type="shorts"><td><div class="product-name">OpusClip</div><div class="small">长视频切短视频 Agent</div></td><td>偏“分发型剪辑 Agent”：自动从长视频中识别有传播潜力的片段，重排成短视频并适配平台发布。</td><td>AI curation、自动找高光、自动切片、AI captions、Auto reframe、模板、批量生成短视频、一键发布。</td><td>长视频导入、内容理解、片段评分、重排剪辑、字幕模板、竖版重构、社媒发布。</td><td>ASR + 多模态内容理解 → 高光/钩子评分模型 → 片段抽取与重排 → 自动裁切/重构 → 字幕与模板渲染 → 分发接口。</td><td>播客切片、直播切片、知识视频二创、品牌社媒矩阵运营。</td><td><ul class="source-list"><li><a href="https://www.opus.pro/" target="_blank">OpusClip 官网</a></li><li><a href="https://www.opus.pro/home-a-b" target="_blank">AI curation / captions / reframe 功能说明</a></li><li><a href="https://www.opus.pro/tools/ai-video-generator" target="_blank">AI Video Generator</a></li></ul></td></tr>
+      </tbody></table></div>
+    </section>
+    <section class="section"><h2>三、视频剪辑 Agent 的通用技术架构</h2><p class="section-desc">可以把它理解成 5 层：用户不是直接操作时间线，而是把“目标”交给系统；系统完成理解、规划、执行、预览和反馈。</p><div class="architecture"><div class="layer"><h3>1. 输入与资产层</h3><ul><li>文本 Prompt / 口述需求</li><li>原视频、图片、音频、PPT、链接</li><li>品牌资产、模板、历史素材</li></ul></div><div class="layer"><h3>2. 多模态理解层</h3><ul><li>ASR 转写与语义理解</li><li>镜头/人物/物体/场景识别</li><li>情绪、节奏、钩子识别</li></ul></div><div class="layer"><h3>3. 规划与决策层</h3><ul><li>脚本规划、分镜规划</li><li>剪辑策略：删、补、换、重排</li><li>平台适配：横版/竖版/时长</li></ul></div><div class="layer"><h3>4. 工具执行层</h3><ul><li>剪切、转场、字幕、配音</li><li>生成视频/补帧/延展/改风格</li><li>遮罩、跟踪、去噪、眼神校正</li></ul></div><div class="layer"><h3>5. 反馈与发布层</h3><ul><li>预览、重生成、局部修改</li><li>版本管理、协作审核</li><li>导出、发布、数据回流</li></ul></div></div></section>
+    <section class="section"><h2>四、产品构成对比：谁更像 Agent？</h2><div class="insight-grid"><div class="card"><h3>Agent 成熟度最高：HeyGen、CapCut、Descript</h3><p>它们不只是单点 AI 工具，而是能围绕目标拆任务、串流程、输出完整视频。尤其 HeyGen 已直接使用 Video Agent 定位。</p></div><div class="card"><h3>生成能力最强：Runway、Luma、Kling</h3><p>这类产品重点不是“剪辑效率”，而是把原本需要拍摄、特效、补镜头完成的工作，转成可控生成任务。</p></div><div class="card"><h3>分发效率最强：OpusClip</h3><p>它的核心不是生成视频，而是理解长视频内容，判断哪些片段更适合短视频传播，并自动包装成可发布成品。</p></div><div class="card"><h3>专业工作流最稳：Adobe</h3><p>Adobe 的优势在于工具链和专业用户心智。AI 更像嵌入 Premiere 的“可控执行器”，不是完全替代剪辑师。</p></div></div></section>
+    <section class="section"><h2>五、对产品经理有价值的拆解口径</h2><div class="quote"><strong>判断一个视频剪辑 Agent，不要只看模型效果，而要看它能否完成“目标理解 → 任务拆解 → 工具调用 → 可控编辑 → 结果发布”的闭环。</strong></div><div class="grid" style="margin-top:18px;"><div class="card"><h3>能力层</h3><p>是否具备脚本、素材、剪辑、字幕、配音、生成、导出等端到端能力。</p></div><div class="card"><h3>控制层</h3><p>是否允许用户局部修改、回滚、重生成、保留原素材和时间线。</p></div><div class="card"><h3>场景层</h3><p>是服务专业剪辑、UGC 创作、营销分发、数字人口播，还是影视级生成。</p></div><div class="card"><h3>资产层</h3><p>是否能接入品牌素材、历史项目、模板库、素材库、企业权限。</p></div><div class="card"><h3>分发层</h3><p>是否能适配 TikTok、Reels、Shorts、YouTube、企业 LMS 等发布目标。</p></div><div class="card"><h3>安全层</h3><p>是否处理肖像授权、版权、生成内容标识、企业安全、审核和滥用风险。</p></div></div></section>
+    <section class="section"><h2>六、机会判断：后续产品会往哪里走</h2><div class="grid"><div class="card"><h3>从工具集合到任务型 Agent</h3><p>用户不再逐个点击“加字幕、去停顿、换背景”，而是说“帮我做一版适合小红书发布的产品种草视频”。</p></div><div class="card"><h3>从剪辑后期到内容前置规划</h3><p>强 Agent 会前置参与选题、脚本、分镜、素材准备，而不是只在已有素材上做加工。</p></div><div class="card"><h3>从单视频生成到系列化生产</h3><p>企业和内容团队需要的是批量、多语言、多平台、多版本视频，而不是一次性生成一个片段。</p></div><div class="card"><h3>从“生成好看”到“生成可控”</h3><p>角色一致性、品牌一致性、时序稳定、镜头可控、可局部编辑，会比单次效果更重要。</p></div><div class="card"><h3>从素材理解到数据回流</h3><p>未来 Agent 会根据发布后的播放、点击、转化数据，反向优化剪辑节奏、标题、封面和切片策略。</p></div><div class="card"><h3>从消费级创作到企业级工作流</h3><p>权限、审核、品牌资产、合规、模板治理、团队协作，会成为企业视频 Agent 的关键壁垒。</p></div></div></section>
+    <div class="footer"><p>说明：本页面基于公开官网、产品功能页、官方教程/新闻稿以及部分产品案例报道整理。技术架构部分为产品能力反推，不代表各公司的内部实现。</p><p>最后更新：2026-05-24</p></div>
+  </main>
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const rows = document.querySelectorAll('#productTable tbody tr');
+    tabs.forEach(tab => { tab.addEventListener('click', () => { tabs.forEach(t => t.classList.remove('active')); tab.classList.add('active'); const filter = tab.dataset.filter; rows.forEach(row => { const types = row.dataset.type || ''; row.style.display = filter === 'all' || types.includes(filter) ? '' : 'none'; }); }); });
+  </script>
+</body>
+</html>
